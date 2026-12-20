@@ -1,0 +1,11 @@
+import * as THREE from 'three'; import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'; import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+const r=new THREE.WebGLRenderer({canvas:c,antialias:true,preserveDrawingBuffer:true}); r.toneMapping=THREE.ACESFilmicToneMapping; const s=new THREE.Scene(); s.background=new THREE.Color('#d8d6d0');
+s.environment=new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(),0.04).texture;
+const cam=new THREE.PerspectiveCamera(28,1.6,0.01,100); const q=new URLSearchParams(location.search); const view=q.get('v')||'three'; const mode=q.get('mode')||'regions'; const only=q.get('only');
+const L=new GLTFLoader(); L.setMeshoptDecoder(MeshoptDecoder); const g=await L.loadAsync('/public/models/aerform-01.glb'.replace('/public','')); 
+const pal={upper:'#d23',lining:'#2a6',tongue:'#36c',tongueTrim:'#fc0',heelCounter:'#f0f',heelTab:'#f80',accents:'#0dd',eyelets:'#622',laces:'#eee',midsole:'#999',outsole:'#111'};
+const lab=document.createElement('div'); lab.style.cssText='position:absolute;left:10px;top:10px;font:14px monospace'; document.body.appendChild(lab);
+g.scene.traverse(o=>{ if(o.isMesh){ const n=o.material.name; if(mode==='regions'){ o.material.color.set(pal[n]); } else { o.material.color.set(n==='midsole'||n==='outsole'||n==='laces'?'#eceae4':n==='lining'?'#333':'#1d1f22'); } o.visible=!only||only.split(',').includes(n); if(mode==='regions') lab.innerHTML+=`<span style="background:${pal[n]};padding:2px 6px;margin:2px;display:inline-block;color:#000">${n}</span>`; } });
+s.add(g.scene); const P={side:[0,0.05,1.5],other:[0,0.05,-1.5],three:[1.0,0.6,1.25],top:[0,1.6,0.001],bottom:[0,-1.6,0.001],back:[-1.5,0.2,0],front:[1.5,0.2,0],close:[0.25,0.05,0.42],heelclose:[-0.5,0.1,0.25]};
+cam.position.set(...P[view]); cam.lookAt(view==='close'?0.3:view==='heelclose'?-0.42:0,view==='close'?-0.04:0,0); r.render(s,cam); document.title='ready';
